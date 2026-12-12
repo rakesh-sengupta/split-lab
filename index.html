@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Split Lab</title>
+<meta name="description" content="Final paper lab for Introduction to Neuroscience: reading check, a divided-visual-field experiment, and a model of the split-brain patient W.J. (Gazzaniga, Bogen and Sperry, 1962). Nothing is sent: students download their own file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a lab bench. Picture on the left, steps and readouts on the right; stacks on phones. */
+:root {
+  --bg: #F3F1EC; --panel: #FFFFFF; --ink: #1C2433; --muted: #5B6475; --rule: #D8D4CB;
+  --accent: #1F3A5F; --ok: #23665A; --warn: #A12F24; --stage: #FBFAF7; --grid: #E6E2D9;
+  --na: #B85A0E; --k: #6A3D9A; --trace: #1F3A5F; --ghost: #9AA6B8; --stim: #23665A;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161E; --panel: #1A202B; --ink: #E8EAF0; --muted: #A3ABBA; --rule: #2E3646;
+    --accent: #9DB7DD; --ok: #6FC3AE; --warn: #F08A7E; --stage: #161B24; --grid: #273041;
+    --na: #F2994A; --k: #B79CE8; --trace: #E8EAF0; --ghost: #5D6A80; --stim: #6FC3AE;
+    color-scheme: dark;
+  }
+}
+html, body { min-height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.app { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.topbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; border-bottom: 2px solid var(--rule); padding-block: 4px 8px; }
+.topbar h1 { font-size: 1.05rem; margin: 0; color: var(--accent); letter-spacing: 0.02em; }
+.topbar .note { font-size: 0.85rem; color: var(--muted); }
+#jspsych-target { min-height: 70vh; display: flex; flex-direction: column; }
+
+/* jsPsych essentials (inlined) */
+.jspsych-display-element { display: flex; flex-direction: column; font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+.jspsych-display-element:focus { outline: none; }
+.jspsych-content-wrapper { display: flex; align-items: flex-start; margin: 0 auto; flex: 1 1 100%; width: 100%; }
+.jspsych-content { max-width: 100%; width: 100%; text-align: left; margin: 0 auto !important; }
+.jspsych-btn, .btn {
+  display: inline-block; font: 700 1rem var(--font-body); cursor: pointer;
+  padding: 12px 24px; border-radius: 10px; border: 2px solid var(--accent);
+  background: var(--accent); color: var(--bg); touch-action: manipulation;
+}
+.btn2 { font: 700 0.95rem var(--font-body); padding: 9px 16px; border-radius: 10px; border: 2px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.jspsych-btn:focus-visible, .btn:focus-visible, .btn2:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid var(--na); outline-offset: 2px; }
+.jspsych-html-button-response-btngroup { display: flex; justify-content: center; margin-top: 16px; }
+
+/* reading column */
+.read { max-width: 42rem; margin: 8px auto; display: flex; flex-direction: column; gap: 12px; }
+.read h2 { font-size: 1.6rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+.read p { margin: 0; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.calm { background: var(--panel); border-left: 4px solid var(--ok); padding: 10px 14px; border-radius: 6px; }
+.partlist { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 4px; }
+
+/* lab bench */
+.bench-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.bench-head h2 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+.glance { background: var(--panel); border-left: 4px solid var(--na); padding: 8px 12px; border-radius: 6px; font-weight: 700; color: var(--accent); }
+.bench { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.card h3 { margin: 0 0 8px; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.plotwrap { position: relative; width: 100%; }
+canvas { display: block; width: 100%; background: var(--stage); border-radius: 8px; }
+.readout { margin-top: 8px; font-size: 1.05rem; font-weight: 700; min-height: 1.6em; }
+.readout .num { font-family: var(--font-num); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+.sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.ctrl label { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+.ctrl .val { font-family: var(--font-num); font-weight: 600; color: var(--accent); }
+input[type=range] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+.toggle { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-weight: 700; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--warn); }
+.toggle small { font-weight: 400; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.steps { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 3px; }
+.field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.field label { font-size: 0.95rem; }
+.field .inrow { display: flex; gap: 8px; align-items: center; }
+.field input { font: 600 1rem var(--font-num); width: 6.5rem; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--rule); background: var(--stage); color: var(--ink); }
+.fb { font-size: 0.9rem; }
+.fb.ok { color: var(--ok); } .fb.hint { color: var(--warn); }
+.q { margin-bottom: 12px; }
+.q p { margin: 0 0 6px; font-weight: 700; }
+.opts { display: flex; flex-direction: column; gap: 6px; }
+.opt { text-align: left; font: 400 0.95rem var(--font-body); padding: 8px 12px; border-radius: 8px; border: 2px solid var(--rule); background: var(--stage); color: var(--ink); cursor: pointer; }
+.opt.right { border-color: var(--ok); }
+.opt.wrong { border-color: var(--warn); }
+.done { background: var(--panel); border: 1px dashed var(--ok); border-radius: 10px; padding: 8px 12px; font-size: 0.95rem; }
+.navrow { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.tiny { font-size: 0.82rem; color: var(--muted); }
+.copyline { font-family: var(--font-num); font-size: 0.98rem; background: var(--panel); border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; user-select: all; overflow-wrap: anywhere; }
+table.sum { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+table.sum td { border-bottom: 1px solid var(--rule); padding: 6px 4px; vertical-align: top; }
+table.sum td.v { font-family: var(--font-num); text-align: right; white-space: nowrap; }
+.loadmsg { margin: auto; color: var(--muted); }
+/* ---- Split Lab additions ---- */
+.partcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 10px; }
+.partcard { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.partcard h3 { margin: 0; font-size: 1.1rem; }
+.partcard .what { font-size: 0.95rem; color: var(--muted); margin: 0; }
+.partcard .status { font: 600 0.85rem var(--font-num); }
+.status.open { color: var(--ok); } .status.locked { color: var(--na); } .status.todo { color: var(--muted); }
+.form input[type=text], .form input:not([type]), .numin { font: 600 1.05rem var(--font-num); padding: 7px 9px; border-radius: 8px; border: 2px solid var(--rule); background: var(--stage); color: var(--ink); max-width: 100%; }
+.form .field input { width: 18rem; }
+.mcq { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.mcq p { margin: 0 0 8px; font-weight: 700; }
+.mcq .qn { color: var(--accent); margin-right: 6px; }
+.mcq label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border: 2px solid var(--rule); border-radius: 8px; margin: 5px 0; background: var(--stage); cursor: pointer; font-size: 0.97rem; }
+.mcq label:has(input:checked) { border-color: var(--accent); }
+.mcq input[type=radio] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: 0 0 auto; }
+.mcq .mk { float: right; font: 600 0.8rem var(--font-num); color: var(--na); }
+.saved { font: 600 0.85rem var(--font-num); color: var(--ok); min-height: 1.2em; }
+.warnbox { background: var(--panel); border-left: 4px solid var(--warn); padding: 10px 14px; border-radius: 6px; }
+.cardbox { margin: 8px 0; border: 2px dashed var(--accent); border-radius: 10px; background: var(--stage); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); }
+/* divided visual field stage */
+.dvf { position: relative; width: 100%; height: min(58vh, 440px); background: var(--stage); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.dvf .fix { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 28px var(--font-num); color: var(--ink); }
+.dvf .stim { position: absolute; top: 50%; transform: translateY(-50%); font-family: var(--font-num); font-weight: 600; color: var(--ink); white-space: nowrap; letter-spacing: 0.04em; }
+.dvf .msg { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: var(--muted); font-size: 0.95rem; padding: 0 10px; }
+.dvf .ask { position: absolute; left: 0; right: 0; top: 18%; text-align: center; font-weight: 700; font-size: 1.15rem; }
+.respbtns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+.respbtns .btn, .respbtns .btn2 { min-width: 9rem; }
+.digits { display: grid; grid-template-columns: repeat(9, minmax(2.4rem, 1fr)); gap: 6px; max-width: 32rem; margin: 10px auto 0; }
+.digits button { font: 700 1.1rem var(--font-num); padding: 8px 0; border-radius: 8px; border: 2px solid var(--accent); background: var(--panel); color: var(--accent); cursor: pointer; }
+.progress { font: 600 0.85rem var(--font-num); color: var(--muted); }
+/* patient room */
+.room { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.scene { width: 100%; }
+.testlist { display: flex; flex-direction: column; gap: 6px; }
+.testbtn { text-align: left; font: 400 0.95rem var(--font-body); padding: 8px 10px; border-radius: 8px; border: 2px solid var(--rule); background: var(--stage); color: var(--ink); cursor: pointer; display: flex; gap: 8px; align-items: flex-start; }
+.testbtn.sel { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.testbtn .tick { font: 700 0.85rem var(--font-num); min-width: 3.2rem; color: var(--muted); }
+.testbtn .tick.ok { color: var(--ok); }
+.transcript { max-height: 16rem; overflow-y: auto; font-size: 0.95rem; display: flex; flex-direction: column; gap: 6px; }
+.transcript .line { border-left: 3px solid var(--rule); padding: 3px 8px; }
+.transcript .line.wj { border-color: var(--na); }
+.transcript .line .who { font-weight: 700; color: var(--muted); margin-right: 4px; }
+.tally { font: 700 1.2rem var(--font-num); color: var(--accent); }
+.predrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.predrow label { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border: 2px solid var(--rule); border-radius: 8px; background: var(--stage); cursor: pointer; font-size: 0.95rem; }
+.predrow label:has(input:checked) { border-color: var(--accent); }
+.locked { font-size: 0.88rem; color: var(--muted); }
+.subtitle { font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 10px 0 4px; }
+.codebox { font: 500 0.78rem var(--font-num); width: 100%; min-height: 7rem; border-radius: 8px; border: 1px dashed var(--accent); background: var(--stage); color: var(--ink); padding: 8px; overflow-wrap: anywhere; }
+.checklist { margin: 0; padding-left: 1.2rem; }
+.checklist li.ok { color: var(--ok); } .checklist li.no { color: var(--warn); }
+@media (max-height: 520px) { .dvf { height: 70vh; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <h1>Split Lab</h1>
+    <span class="note">Introduction to Neuroscience · Final paper · two hemispheres, one person · nothing is sent: you download your own file</span>
+  </header>
+  <div id="jspsych-target"><p class="loadmsg">Loading the lab…</p></div>
+</div>
+<script src="lib/jspsych-7.3.4.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var target = document.getElementById("jspsych-target");
+  if (typeof initJsPsych !== "function") {
+    target.innerHTML = '<div class="read"><h2>The lab could not load</h2><p>Check your internet connection and reload this page.</p></div>';
+    return;
+  }
+  var PT = jsPsychModule.ParameterType;
+  var FAST = /[?&]fast=1/.test(location.search); // testing only: fewer trials. The grader flags it.
+  var VERSION = "split-lab-1.0";
+
+  /* ---------------- exam password ----------------
+     Printed on page 1 of the question paper. Change it here and in the booklet (\exampw in pre.tex).
+     Letter case and spaces are ignored. This paces the class; it is not security. */
+  var EXAM_PASSWORD = "callosum";
+
+  /* The answer key is NOT in this page. Marking is done by the teacher's grader
+     (grader.html), which re-scores every answer from the raw data in the file. */
+  var SEAL = "krea-psyc343-split";   // tamper-evidence only: anyone can read it here
+
+  /* ---------------- helpers ---------------- */
+  function norm(w) { return String(w || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pct(n, d) { return d ? Math.round(100 * n / d) : 0; }
+  function shuffle(a, r) { r = r || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function median(xs) { if (!xs.length) return null; var s = xs.slice().sort(function (a, b) { return a - b; }); var m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+  function now() { return new Date().toISOString(); }
+  function headHTML(eyebrow, title, glance) { return '<div class="bench-head"><span class="eyebrow">' + eyebrow + '</span><h2>' + title + '</h2>' + (glance ? '<div class="glance">' + glance + '</div>' : '') + '</div>'; }
+
+  /* ---------------- state, saved in this browser so a reload loses nothing ---------------- */
+  var KEY = "splitlab-state-v1";
+  var LAB = null;
+  function fresh() {
+    return { version: VERSION, fast: FAST, started: now(), student: { name: "", roll: "" },
+      p1: { answers: {}, done: false },
+      p2: { calib: null, practice: [], trials: [], answers: {}, done: false, summary: null },
+      p3: { preds: {}, log: [], answers: {}, done: false },
+      submittedAt: null, events: [] };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(LAB)); } catch (e) {} }
+  function load() { try { var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  LAB = load();
+  if (LAB && LAB.version !== VERSION) LAB = null;
+  function logEvent(t) { LAB.events.push({ t: now(), e: t }); save(); }
+
+  /* ---------------- page plugin (as in the other course labs) ---------------- */
+  function Page(jsPsych) { this.jsPsych = jsPsych; }
+  Page.info = { name: "splitlab-page", parameters: { build: { type: PT.FUNCTION, default: null }, tag: { type: PT.STRING, default: "" } } };
+  Page.prototype.trial = function (el, trial) {
+    var self = this, cleanup = [], ended = false;
+    try { window.scrollTo(0, 0); } catch (e) {}
+    var api = {
+      finish: function (d) { if (ended) return; ended = true; cleanup.forEach(function (f) { try { f(); } catch (e) {} }); var out = d || {}; out.tag = trial.tag; self.jsPsych.finishTrial(out); },
+      onCleanup: function (f) { cleanup.push(f); }
+    };
+    trial.build(el, api);
+  };
+  function page(build, tag) { return { type: Page, build: build, tag: tag || "" }; }
+  var GO = { to: null };
+
+  /* =======================================================================
+     QUESTIONS (no answers here; the grader holds the key)
+     ======================================================================= */
+  var Q1 = [
+    { id: "r1", q: "Who was the patient, W.J.?", o: [["b", "A 9-year-old boy born without a corpus callosum"], ["c", "A young woman whose seizures began in childhood"], ["a", "A 48-year-old war veteran who had had convulsions for about fifteen years after war injuries"], ["d", "A volunteer with no history of brain injury"]] },
+    { id: "r2", q: "What did the surgeons cut?", o: [["c", "The corpus callosum and the anterior and hippocampal commissures"], ["a", "The corpus callosum only"], ["b", "The optic chiasm and the corpus callosum"], ["d", "The left temporal lobe"]] },
+    { id: "r3", q: "Blindfolded, with a familiar object (a pencil, a ring) in his LEFT hand, W.J.…", o: [["a", "named it at once"], ["c", "could neither use it nor name it"], ["d", "named it only after a 5-second delay"], ["b", "used it correctly but could not name or describe it"]] },
+    { id: "r4", q: "Written words flashed to his LEFT half-field produced…", o: [["a", "normal reading"], ["c", "only a blank response"], ["b", "reading, but slowly"], ["d", "reading aloud with the letters reversed"]] },
+    { id: "r5", q: "After a simple figure was flashed to the LEFT half-field, choosing the matching card with the LEFT hand was…", o: [["a", "perfect"], ["c", "at chance"], ["b", "about 30 per cent above chance"], ["d", "better than with the right hand in the right half-field"]] },
+    { id: "r6", q: "Pressing a button with his RIGHT hand when a small light flashed, W.J. responded to…", o: [["c", "lights in the right half-field only"], ["a", "lights in either half-field"], ["b", "lights in the left half-field only"], ["d", "no lights at all"]] },
+    { id: "r7", q: "One reason the authors give for why many earlier callosum-cut patients seemed normal:", o: [["a", "the earlier patients were all left-handed"], ["c", "the earlier surgeons had not really cut the callosum"], ["d", "the earlier patients were tested under anaesthesia"], ["b", "many earlier cases had childhood neurological problems, which may have led to compensation"]] },
+    { id: "r8", q: "The 9-year-old boy born without a corpus callosum…", o: [["a", "showed the same disconnection effects as W.J."], ["c", "performed close to normal children, perhaps because of speech in both hemispheres and other compensation"], ["b", "could not speak"], ["d", "was not tested"]] }
+  ];
+  var Q2 = [
+    { id: "a", q: "A word flashed to the RIGHT of the cross first reaches…", o: [["b", "the right hemisphere, from both eyes"], ["a", "the left hemisphere, from both eyes"], ["c", "the left hemisphere, from the right eye only"], ["d", "both hemispheres equally"]] },
+    { id: "b", q: "Why was each word shown for only 150 ms?", o: [["a", "To make the task hard enough to be interesting"], ["b", "Because longer words do not fit on the screen"], ["d", "Because the left hemisphere only reads fast words"], ["c", "It is shorter than the time needed to move the eyes to it, so it stays in one half-field"]] },
+    { id: "c", q: "Why was there a digit at the centre?", o: [["b", "To measure your memory span"], ["c", "To distract the right hemisphere"], ["a", "To check that your eyes were on the cross when the word appeared"], ["d", "To warn you which side the word would come from"]] },
+    { id: "d", q: "From your results: word accuracy in the right half-field MINUS word accuracy in the left half-field, in percentage points (a negative number if left was better).", num: true },
+    { id: "e", q: "Unlike W.J., you could still read many words in your LEFT half-field. The best reason:", o: [["b", "Your corpus callosum passes the word to the left hemisphere within milliseconds"], ["a", "Your right hemisphere reads as well as your left"], ["c", "You moved your eyes"], ["d", "The words were too easy"]] },
+    { id: "f", q: "If your own difference was small or reversed, the best conclusion is:", o: [["a", "Your language must be in your right hemisphere"], ["c", "With 16 words per side, one person's difference is noisy; the class average is the better test"], ["b", "The experiment does not work"], ["d", "You were not paying attention"]] }
+  ];
+  var Q3 = [
+    { id: "a", q: "With five cards to choose from, what is the chance level?", o: [["d", "0%"], ["c", "1 in 10 (10%)"], ["b", "1 in 5 (20%)"], ["a", "1 in 2 (50%)"]] },
+    { id: "b", q: "Look at YOUR first 20 trials of test R3 (shape on the left, left hand chooses). With 20 trials, 8 or more correct is above chance (p < .05). Was your result above chance?", o: [["yes", "Yes: 8 or more correct"], ["no", "No: 7 or fewer correct"]] },
+    { id: "c", q: "In test R5 (shape on the left, RIGHT hand chooses), W.J. was at chance. Why?", o: [["b", "The right hand is run by the left hemisphere, which never saw the shape"], ["a", "His right hand is weak"], ["c", "The shapes were too small"], ["d", "He was not trying"]] },
+    { id: "d", q: "Which sentence best sums up tests R1 to R8?", o: [["a", "The left hemisphere is intelligent and the right is not"], ["c", "The surgery damaged his vision"], ["d", "He is aware of everything but cannot speak"], ["b", "When stimulus and response stay in the same hemisphere, he does well; when the task needs both, it breaks down"]] },
+    { id: "e", q: "Tests R6 and R7: he uses an object in his left hand correctly but cannot name it. This shows…", o: [["a", "The object was unfamiliar"], ["b", "The right hemisphere knows what the object is; naming needs the left hemisphere, which cannot get the information"], ["c", "The left hand has lost all feeling"], ["d", "He is pretending"]] },
+    { id: "f", q: "Run the Explore test “Light in the RIGHT half-field → LEFT hand presses”. What happens, and what is the best explanation?", o: [["a", "No response, because the right hemisphere did not see it"], ["c", "He responds because the light crossed the optic chiasm twice"], ["b", "He responds: the seeing left hemisphere has some control of the same-side (left) arm"], ["d", "He responds only after a 5-second delay"]] },
+    { id: "g", q: "After choosing the right card with his left hand, W.J. could not say which card he had chosen. This suggests…", o: [["b", "The speaking hemisphere did not know what the other hemisphere had seen and done"], ["a", "His memory was damaged by the surgery"], ["c", "He chose the card by luck"], ["d", "The card was turned over too fast"]] }
+  ];
+
+  function mcqHTML(list, prefix, saved) {
+    return list.map(function (it, i) {
+      var cur = saved[it.id];
+      var head = '<p><span class="qn">' + prefix + (i + 1) + '.</span>' + esc(it.q) + '<span class="mk">[1]</span></p>';
+      if (it.num) return '<div class="mcq">' + head + '<input class="numin" data-q="' + it.id + '" inputmode="decimal" placeholder="e.g. 12 or -6" value="' + (cur != null ? esc(cur) : "") + '"></div>';
+      return '<div class="mcq">' + head + it.o.map(function (o) {
+        return '<label><input type="radio" name="' + prefix + it.id + '" data-q="' + it.id + '" value="' + o[0] + '"' + (cur === o[0] ? " checked" : "") + '><span>' + esc(o[1]) + '</span></label>';
+      }).join("") + '</div>';
+    }).join("");
+  }
+  function wireMCQ(el, store, savedEl) {
+    el.querySelectorAll("input[type=radio][data-q]").forEach(function (r) {
+      r.addEventListener("change", function () { store[r.getAttribute("data-q")] = r.value; save(); if (savedEl) savedEl.textContent = "Saved " + new Date().toLocaleTimeString(); });
+    });
+    el.querySelectorAll("input.numin[data-q]").forEach(function (r) {
+      r.addEventListener("input", function () { store[r.getAttribute("data-q")] = r.value.trim(); save(); if (savedEl) savedEl.textContent = "Saved " + new Date().toLocaleTimeString(); });
+    });
+  }
+  function answered(list, store) { return list.filter(function (it) { return store[it.id] != null && String(store[it.id]) !== ""; }).length; }
+
+  /* =======================================================================
+     START: name, roll number, exam password
+     ======================================================================= */
+  function startPage() {
+    return page(function (el, api) {
+      var resume = LAB && (LAB.student.roll || LAB.p1.done || LAB.p2.trials.length);
+      el.innerHTML = '<div class="read form"><span class="eyebrow">Introduction to Neuroscience · Final paper</span><h2>Split Lab</h2>' +
+        '<div class="calm">Two hemispheres, one person. You will check your reading of Gazzaniga, Bogen and Sperry (1962), test your own two half-fields, and test a model of their patient, W.J.</div>' +
+        (resume ? '<div class="warnbox">This browser already has work for <b>' + esc(LAB.student.name || "?") + '</b> (roll ' + esc(LAB.student.roll || "?") + '). Enter the same details and the password to carry on where you left off.</div>' : "") +
+        '<div class="field"><label for="nm">Your name</label><input id="nm" type="text" autocomplete="name" value="' + (resume ? esc(LAB.student.name) : "") + '"></div>' +
+        '<div class="field"><label for="rl">Roll number</label><input id="rl" type="text" autocomplete="off" value="' + (resume ? esc(LAB.student.roll) : "") + '"></div>' +
+        '<div class="field"><label for="pw">Password (page 1 of your question paper)</label><input id="pw" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
+        '<div class="fb" id="fb" aria-live="polite"></div>' +
+        '<div class="row"><button class="btn" id="go">Start</button>' + (resume ? '<button class="btn2" id="wipe">This is not me: start fresh</button>' : "") + '</div>' +
+        '<p class="tiny">Your work is kept in this browser as you go, so reloading the page loses nothing. Nothing is sent anywhere: at the end you download a file and upload it yourself.' + (FAST ? ' <b>TEST MODE (?fast=1): not for the exam.</b>' : '') + '</p></div>';
+      var fb = el.querySelector("#fb");
+      el.querySelector("#go").addEventListener("click", function () {
+        var nm = el.querySelector("#nm").value.trim(), rl = el.querySelector("#rl").value.trim(), pw = el.querySelector("#pw").value;
+        if (!nm || !rl) { fb.className = "fb hint"; fb.textContent = "Please enter your name and roll number."; return; }
+        if (norm(pw) !== norm(EXAM_PASSWORD)) { fb.className = "fb hint"; fb.textContent = pw ? "Not the right password. Check page 1 of your question paper." : "Type the password printed on page 1 of your question paper."; return; }
+        if (!LAB || (LAB.student.roll && norm(LAB.student.roll) !== norm(rl))) LAB = fresh();
+        LAB.student.name = nm; LAB.student.roll = rl; logEvent("start"); save(); api.finish({});
+      });
+      var w = el.querySelector("#wipe");
+      if (w) w.addEventListener("click", function () { if (confirm("Delete the saved work in this browser and start fresh?")) { LAB = null; try { localStorage.removeItem(KEY); } catch (e) {} el.querySelector("#nm").value = ""; el.querySelector("#rl").value = ""; w.remove(); } });
+    }, "start");
+  }
+
+  /* =======================================================================
+     MENU
+     ======================================================================= */
+  function menuPage() {
+    return page(function (el, api) {
+      var a1 = answered(Q1, LAB.p1.answers), a2 = answered(Q2, LAB.p2.answers), a3 = answered(Q3, LAB.p3.answers);
+      var req = requiredStatus();
+      var cards = [
+        ["1", "Reading check", "Eight questions on the paper. Have the paper open.", "8 marks · about 10 min", a1 + " of " + Q1.length + " answered", a1 === Q1.length],
+        ["2", "Your two half-fields", "Words flashed left or right of a cross, too fast to move your eyes. Then six questions.", "16 marks · about 20 min", (LAB.p2.trials.length ? "Experiment done · " : "Experiment not done · ") + a2 + " of " + Q2.length + " answered", LAB.p2.trials.length > 0 && a2 === Q2.length],
+        ["3", "Test the patient", "Run the 1962 tests on a model of W.J. Predict first, then test. Then seven questions.", "16 marks · about 30 min", req.done + " of 8 tests run · " + a3 + " of " + Q3.length + " answered", req.done === 8 && a3 === Q3.length]
+      ];
+      el.innerHTML = '<div class="read" style="max-width:62rem"><span class="eyebrow">' + esc(LAB.student.name) + ' · roll ' + esc(LAB.student.roll) + (FAST ? ' · TEST MODE' : '') + '</span><h2>Section A: in the lab (40 marks)</h2>' +
+        '<div class="calm">Do the three parts in any order and come back to change answers until you submit. Everything is kept in this browser as you go.</div><div class="partcards">' +
+        cards.map(function (c) {
+          return '<div class="partcard"><span class="eyebrow">Part ' + c[0] + ' · ' + c[3] + '</span><h3>' + c[1] + '</h3><p class="what">' + c[2] + '</p>' +
+            '<span class="status ' + (c[5] ? 'open">✓ ' : 'todo">') + c[4] + '</span><button class="btn" data-go="' + c[0] + '">' + (c[5] ? "Review Part " : "Go to Part ") + c[0] + '</button></div>';
+        }).join("") +
+        '<div class="partcard"><span class="eyebrow">When you have finished</span><h3>Submit</h3><p class="what">Download your submission file and upload it. You can still come back afterwards, but only the file you upload is marked.</p>' +
+        '<button class="btn2" data-go="S">Go to Submit</button></div></div>' +
+        '<p class="tiny">Sections B and C are written in your answer booklet.</p></div>';
+      el.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { GO.to = b.getAttribute("data-go"); api.finish({}); }); });
+    }, "menu");
+  }
+
+  /* =======================================================================
+     PART 1 · READING CHECK
+     ======================================================================= */
+  function part1Page() {
+    return page(function (el, api) {
+      el.innerHTML = '<div class="read" style="max-width:48rem">' + headHTML("Part 1 · Reading check · 8 marks", "What the paper reports", "Answer from the paper, not from later books about split brains.") +
+        mcqHTML(Q1, "A1.", LAB.p1.answers) +
+        '<div class="saved" id="sv"></div><div class="navrow"><span class="tiny">Answers save as you click.</span><button class="btn" id="back">Back to the menu</button></div></div>';
+      wireMCQ(el, LAB.p1.answers, el.querySelector("#sv"));
+      el.querySelector("#back").addEventListener("click", function () { LAB.p1.done = answered(Q1, LAB.p1.answers) === Q1.length; save(); api.finish({}); });
+    }, "p1");
+  }
+
+  /* =======================================================================
+     PART 2 · YOUR TWO HALF-FIELDS (divided visual field lexical decision)
+     ======================================================================= */
+  var WORDS = ["BOOK", "TREE", "HAND", "FISH", "MILK", "DOOR", "RAIN", "BIRD", "SHIP", "LAMP", "ROAD", "CAKE", "BELL", "COAT", "FARM", "GOLD",
+    "KING", "LAKE", "MOON", "NOSE", "RING", "SALT", "SEED", "SNOW", "STAR", "TOWN", "WIND", "WOLF", "DESK", "FROG", "LEAF", "ROPE"];
+  var NONWORDS = ["BLIM", "DREP", "FLOM", "GRUT", "HOSK", "JELP", "MIRB", "NUSK", "PLOB", "ROSP", "SLEB", "TRUN", "VASK", "WOLM", "ZIRT", "BROF",
+    "CLID", "DWEN", "FUSP", "GLAB", "HIRN", "KESP", "LURN", "MOSP", "NARP", "PRIL", "SKOB", "TREB", "VELM", "WUSK", "YORP", "DRIM"];
+  var PRACTICE = [["PEN", 1, "L"], ["VUB", 0, "R"], ["CUP", 1, "R"], ["SEP", 0, "L"], ["HAT", 1, "L"], ["MIB", 0, "R"]];
+  var EXPOSE_MS = 150, INNER_DEG = 2.0, LETTER_DEG = 0.9;
+
+  function part2Intro() {
+    return page(function (el, api) {
+      var c = LAB.p2.calib || {};
+      var CARD_CM = 8.56, cw0 = c.pxcm ? Math.round(c.pxcm * CARD_CM) : 324;
+      el.innerHTML = headHTML("Part 2 · Your two half-fields · 16 marks", "Set up your screen",
+        "W.J. could not read words flashed to his left half-field. Your corpus callosum is intact. Is your left half-field still a little worse?") +
+        '<div class="bench"><div><div class="card"><h3>Step A · Size your screen</h3>' +
+        '<p>Hold a bank card or ID card flat against the screen and move the slider until the box is exactly as wide as the card. No card? Use a ruler: 8.56 cm.</p>' +
+        '<div class="cardbox" id="cbox">card</div>' +
+        '<div class="ctrl"><label for="cw">Box width <span class="val" id="cwv"></span></label><input type="range" id="cw" min="120" max="900" step="1" value="' + cw0 + '"></div></div>' +
+        '<div class="card"><h3>Step B · Distance</h3><div class="field"><label for="dist">Distance from your eyes to the screen</label><div class="inrow"><input id="dist" inputmode="decimal" value="' + (c.dist || 50) + '"> <span>cm</span></div></div>' +
+        '<p class="tiny">About 50 cm for a laptop (a forearm and a hand). Keep your head still once you start. Phones: turn sideways, about 30 cm.</p></div></div>' +
+        '<div class="card"><h3>What you will do</h3><ol class="steps">' +
+        '<li>Look at the <b>+</b> and press <b>Space</b> (or tap <b>Ready</b>).</li>' +
+        '<li>For 0.15 s, a letter string appears to the left or right, and a digit on the +. <b>Keep your eyes on the +.</b></li>' +
+        '<li>Is it a real English word? Press <b>J</b> for <i>word</i>, <b>F</b> for <i>not a word</i> (or tap the buttons).</li>' +
+        '<li>Sometimes you are asked which digit was on the +. That checks your eyes stayed there.</li></ol>' +
+        '<p>' + (FAST ? 16 : 64) + ' trials after 6 practice trials: about 4 minutes. Guess if you are unsure.</p>' +
+        '<div class="fb" id="fb"></div><div class="navrow"><button class="btn2" id="back">Back to the menu</button><button class="btn" id="go">Start the practice</button></div></div></div>';
+      var cw = el.querySelector("#cw"), box = el.querySelector("#cbox"), cwv = el.querySelector("#cwv");
+      function upd() { var w = +cw.value; box.style.width = w + "px"; box.style.height = Math.round(w * 53.98 / 85.6) + "px"; cwv.textContent = w + " px"; }
+      cw.addEventListener("input", upd); upd();
+      el.querySelector("#back").addEventListener("click", function () { api.finish({ back: true }); });
+      el.querySelector("#go").addEventListener("click", function () {
+        var d = parseFloat(el.querySelector("#dist").value), pxcm = (+cw.value) / CARD_CM;
+        var fb = el.querySelector("#fb");
+        if (!(d >= 20 && d <= 120)) { fb.className = "fb hint"; fb.textContent = "Enter a distance between 20 and 120 cm."; return; }
+        var pxdeg = pxcm * d * Math.tan(Math.PI / 180);
+        var need = pxdeg * (INNER_DEG + 4 * LETTER_DEG * 0.75 + 0.5);
+        var stageW = Math.min(window.innerWidth - 40, 1180);
+        if (need * 2 > stageW) { fb.className = "fb hint"; fb.textContent = "Your screen is too narrow at this distance. Sit a little closer, or use a wider screen."; return; }
+        LAB.p2.calib = { pxcm: pxcm, dist: d, pxdeg: pxdeg, screenW: window.screen.width, screenH: window.screen.height, dpr: window.devicePixelRatio || 1 };
+        save(); api.finish({});
+      });
+    }, "p2intro");
+  }
+
+  function dvfRun(isPractice) {
+    return page(function (el, api) {
+      var C = LAB.p2.calib, pxdeg = C.pxdeg;
+      var list;
+      if (isPractice) list = PRACTICE.map(function (p, i) { return { s: p[0], word: p[1], field: p[2], ask: i === 2 || i === 5 }; });
+      else {
+        var w = shuffle(WORDS.slice()), n = shuffle(NONWORDS.slice());
+        if (FAST) { w = w.slice(0, 8); n = n.slice(0, 8); }
+        var half = w.length / 2;
+        list = w.map(function (s, i) { return { s: s, word: 1, field: i < half ? "L" : "R" }; })
+          .concat(n.map(function (s, i) { return { s: s, word: 0, field: i < half ? "L" : "R" }; }));
+        list = shuffle(list);
+        list.forEach(function (t, i) { t.ask = (i % 4) === 3; });   // a digit check on every 4th trial
+      }
+      var out = [], k = 0, phase = "wait", t0 = 0, raf = 0, digit = 0, cur = null;
+      el.innerHTML = headHTML(isPractice ? "Part 2 · Practice" : "Part 2 · The experiment", isPractice ? "Six practice trials" : "Keep your eyes on the +", null) +
+        '<div class="dvf" id="stage"><div class="fix" id="fix">+</div><div class="stim" id="stim"></div><div class="ask" id="ask"></div><div class="msg" id="msg"></div></div>' +
+        '<div id="resp"></div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="progress" id="prog"></span><span class="tiny" id="fbk"></span></div>';
+      var fix = el.querySelector("#fix"), stim = el.querySelector("#stim"), msg = el.querySelector("#msg"), ask = el.querySelector("#ask"), resp = el.querySelector("#resp"), prog = el.querySelector("#prog"), fbk = el.querySelector("#fbk");
+      var fontPx = Math.max(12, Math.round(LETTER_DEG * pxdeg * 1.35));
+      stim.style.fontSize = fontPx + "px";
+      function setReady() {
+        phase = "wait"; cur = list[k];
+        fix.textContent = "+"; stim.textContent = ""; ask.textContent = "";
+        msg.textContent = "Look at the + and press Space (or tap Ready)";
+        resp.innerHTML = '<div class="respbtns"><button class="btn" id="ready">Ready</button></div>';
+        resp.querySelector("#ready").addEventListener("click", begin);
+        prog.textContent = "Trial " + (k + 1) + " of " + list.length;
+      }
+      function begin() {
+        if (phase !== "wait") return;
+        phase = "pre"; msg.textContent = ""; resp.innerHTML = '<div class="respbtns" style="visibility:hidden"><button class="btn">.</button></div>';
+        setTimeout(show, 500 + Math.random() * 300);
+      }
+      function show() {
+        digit = 1 + Math.floor(Math.random() * 9);
+        stim.textContent = cur.s;
+        var w = stim.getBoundingClientRect().width, stageW = el.querySelector("#stage").clientWidth;
+        var inner = INNER_DEG * pxdeg;
+        stim.style.left = (cur.field === "R" ? stageW / 2 + inner : stageW / 2 - inner - w) + "px";
+        stim.style.visibility = "hidden"; fix.textContent = String(digit);
+        phase = "show";
+        requestAnimationFrame(function (ts0) {
+          stim.style.visibility = "visible"; var on = null;
+          function tick(ts) {
+            if (on === null) on = ts;
+            if (ts - on >= EXPOSE_MS - 8) { stim.style.visibility = "hidden"; stim.textContent = ""; fix.textContent = "+"; cur.shownMs = Math.round(ts - on); afterShow(on); return; }
+            raf = requestAnimationFrame(tick);
+          }
+          raf = requestAnimationFrame(tick);
+        });
+      }
+      function afterShow(onTs) {
+        phase = "resp"; t0 = onTs;
+        msg.textContent = "Real word? J = word · F = not a word";
+        resp.innerHTML = '<div class="respbtns"><button class="btn2" id="nw">F · not a word</button><button class="btn" id="yw">J · word</button></div>';
+        resp.querySelector("#nw").addEventListener("click", function () { answer(0); });
+        resp.querySelector("#yw").addEventListener("click", function () { answer(1); });
+      }
+      function answer(a) {
+        if (phase !== "resp") return;
+        var rt = Math.round(performance.now() - t0);
+        cur.resp = a; cur.correct = a === cur.word ? 1 : 0; cur.rt = rt;
+        if (isPractice) fbk.textContent = cur.correct ? "Correct" : (cur.word ? "That was a word" : "That was not a word");
+        if (cur.ask) { phase = "digit"; askDigit(); } else next();
+      }
+      function askDigit() {
+        msg.textContent = ""; ask.textContent = "Which digit was on the +?";
+        var h = '<div class="digits">'; for (var d = 1; d <= 9; d++) h += '<button data-d="' + d + '">' + d + '</button>'; h += '</div>';
+        resp.innerHTML = h;
+        resp.querySelectorAll("[data-d]").forEach(function (b) { b.addEventListener("click", function () { digitAns(+b.getAttribute("data-d")); }); });
+      }
+      function digitAns(d) {
+        if (phase !== "digit") return;
+        cur.digit = digit; cur.digitResp = d; cur.digitOK = d === digit ? 1 : 0;
+        if (isPractice) fbk.textContent += cur.digitOK ? " · digit correct" : " · the digit was " + digit;
+        next();
+      }
+      function next() {
+        out.push({ s: cur.s, word: cur.word, field: cur.field, resp: cur.resp, correct: cur.correct, rt: cur.rt, shownMs: cur.shownMs,
+          ask: !!cur.ask, digit: cur.ask ? cur.digit : null, digitResp: cur.ask ? cur.digitResp : null, digitOK: cur.ask ? cur.digitOK : null });
+        k++;
+        if (!isPractice) { LAB.p2.partial = out; save(); }
+        if (k < list.length) setReady(); else finish();
+      }
+      function finish() {
+        phase = "end";
+        if (isPractice) LAB.p2.practice = out; else { LAB.p2.trials = out; delete LAB.p2.partial; LAB.p2.summary = summarise(out); logEvent("p2 experiment done"); }
+        save(); api.finish({});
+      }
+      function onKey(ev) {
+        var k2 = ev.key;
+        if (phase === "wait" && (k2 === " " || k2 === "Spacebar")) { ev.preventDefault(); begin(); }
+        else if (phase === "resp" && (k2 === "j" || k2 === "J")) answer(1);
+        else if (phase === "resp" && (k2 === "f" || k2 === "F")) answer(0);
+        else if (phase === "digit" && /^[1-9]$/.test(k2)) digitAns(+k2);
+      }
+      document.addEventListener("keydown", onKey);
+      api.onCleanup(function () { document.removeEventListener("keydown", onKey); cancelAnimationFrame(raf); });
+      setReady();
+    }, isPractice ? "p2practice" : "p2run");
+  }
+
+  function summarise(tr) {
+    function sel(f) { return tr.filter(f); }
+    var wl = sel(function (t) { return t.word === 1 && t.field === "L"; }), wr = sel(function (t) { return t.word === 1 && t.field === "R"; });
+    var nl = sel(function (t) { return t.word === 0 && t.field === "L"; }), nr = sel(function (t) { return t.word === 0 && t.field === "R"; });
+    var acc = function (a) { return a.length ? Math.round(1000 * a.filter(function (t) { return t.correct; }).length / a.length) / 10 : null; };
+    var rtc = function (a) { var m = median(a.filter(function (t) { return t.correct; }).map(function (t) { return t.rt; })); return m == null ? null : Math.round(m); };
+    var asks = sel(function (t) { return t.ask; });
+    return { wordL: acc(wl), wordR: acc(wr), nonL: acc(nl), nonR: acc(nr), rtL: rtc(wl), rtR: rtc(wr),
+      diff: (acc(wr) != null && acc(wl) != null) ? Math.round(10 * (acc(wr) - acc(wl))) / 10 : null,
+      digitOK: asks.length ? asks.filter(function (t) { return t.digitOK; }).length : 0, digitN: asks.length,
+      shownMedian: median(tr.map(function (t) { return t.shownMs; })), n: tr.length };
+  }
+
+  function part2Practice() { return dvfRun(true); }
+  function part2Main() { return dvfRun(false); }
+
+  function part2Results() {
+    return page(function (el, api) {
+      var S = LAB.p2.summary;
+      var res = S ? '<table class="sum">' +
+        '<tr><td>Words correct, <b>left</b> half-field</td><td class="v">' + S.wordL + '%</td></tr>' +
+        '<tr><td>Words correct, <b>right</b> half-field</td><td class="v">' + S.wordR + '%</td></tr>' +
+        '<tr><td>Right minus left</td><td class="v">' + (S.diff > 0 ? "+" : "") + S.diff + ' points</td></tr>' +
+        '<tr><td>Non-words correct, left / right</td><td class="v">' + S.nonL + '% / ' + S.nonR + '%</td></tr>' +
+        '<tr><td>Median time, correct words, left / right</td><td class="v">' + S.rtL + ' / ' + S.rtR + ' ms</td></tr>' +
+        '<tr><td>Digit checks correct</td><td class="v">' + S.digitOK + ' of ' + S.digitN + '</td></tr>' +
+        '<tr><td>Measured flash length (median)</td><td class="v">' + S.shownMedian + ' ms</td></tr></table>' +
+        (S.digitN && S.digitOK / S.digitN < 0.75 ? '<p class="fb hint">Fewer than 3 in 4 digit checks were right, so your eyes may have moved. You may run the experiment again.</p>' : '')
+        : '<p>You have not run the experiment yet.</p>';
+      el.innerHTML = headHTML("Part 2 · Your two half-fields · results and questions", "Your results",
+        "Write these numbers in your booklet too (page 3), in case your file is lost.") +
+        '<div class="bench"><div><div class="card"><h3>Your results</h3>' + res +
+        '<div class="row" style="margin-top:10px"><button class="btn2" id="redo">' + (S ? "Run the experiment again" : "Run the experiment") + '</button></div>' +
+        (S ? '<p class="tiny">Running it again replaces these results.</p>' : '') + '</div></div>' +
+        '<div class="form">' + mcqHTML(Q2, "A2.", LAB.p2.answers) + '<div class="saved" id="sv"></div>' +
+        '<div class="navrow"><span></span><button class="btn" id="back">Back to the menu</button></div></div></div>';
+      wireMCQ(el, LAB.p2.answers, el.querySelector("#sv"));
+      el.querySelector("#redo").addEventListener("click", function () { api.finish({ redo: true }); });
+      el.querySelector("#back").addEventListener("click", function () { LAB.p2.done = !!S && answered(Q2, LAB.p2.answers) === Q2.length; save(); api.finish({}); });
+    }, "p2results");
+  }
+
+  /* =======================================================================
+     PART 3 · TEST THE PATIENT (a model of W.J., built only from the 1962 report)
+     ======================================================================= */
+  var SHAPES = ["a circle", "a triangle", "a square", "a cross", "the number 7", "the letter E"];
+  var COLOURS = ["red", "green", "blue", "yellow", "white"];
+  var OBJECTS = ["a pencil", "a ring", "a pair of glasses", "a hat", "a cigarette"];
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function cards(p) { return Math.random() < p; }
+
+  // Each test: what is done, the prediction choices, and what the 1962 report says happened.
+  var TESTS = [
+    { id: "R1", req: true, cat: "Vision", label: "Shape in the RIGHT half-field → ask him what he saw", run: function () { var s = pick(SHAPES); return { say: "Flash " + s + " to the right half-field (0.1 s). “What did you see?”", wj: "“" + s.replace(/^a |^the /, "").replace(/^./, function (c) { return c.toUpperCase(); }) + ".”", ok: 1 }; } },
+    { id: "R2", req: true, cat: "Vision", label: "Shape in the LEFT half-field → ask him what he saw", run: function () { var s = pick(SHAPES); return { say: "Flash " + s + " to the left half-field (0.1 s). “What did you see?”", wj: "A blank response: he reports nothing.", ok: 0 }; } },
+    { id: "R3", req: true, n: 20, cat: "Vision", label: "Shape in the LEFT half-field → LEFT hand picks the matching card from 5", p: 0.5, stim: SHAPES, hand: "left" },
+    { id: "R4", req: true, n: 20, cat: "Vision", label: "Colour in the LEFT half-field → LEFT hand picks the matching card from 5", p: 0.2, stim: COLOURS, hand: "left" },
+    { id: "R5", req: true, n: 20, cat: "Vision", label: "Shape in the LEFT half-field → RIGHT hand picks the matching card from 5", p: 0.2, stim: SHAPES, hand: "right" },
+    { id: "R6", req: true, cat: "Touch", label: "Blindfolded, object in his LEFT hand → ask him to name it", run: function () { var o = pick(OBJECTS); return { say: "Place " + o + " in his left hand, out of sight. “What is it?”", wj: "He cannot name it or describe it.", ok: 0 }; } },
+    { id: "R7", req: true, cat: "Touch", label: "Blindfolded, object in his LEFT hand → ask him to use it", run: function () { var o = pick(OBJECTS); return { say: "Place " + o + " in his left hand, out of sight. “Show me how it is used.”", wj: "He handles and uses it correctly.", ok: 1 }; } },
+    { id: "R8", req: true, cat: "Movement", label: "Small light in the LEFT half-field → press a button with the RIGHT hand", run: function () { return { say: "A small light flashes in the left half-field. He presses with the right hand when he sees a light.", wj: "No press.", ok: 0 }; } },
+    // ---- explore: other findings in the paper ----
+    { id: "E1", cat: "Explore", label: "Light in the RIGHT half-field → press with the RIGHT hand", run: function () { return { say: "A light flashes in the right half-field; right hand on the button.", wj: "He presses.", ok: 1 }; } },
+    { id: "E2", cat: "Explore", label: "Light in the LEFT half-field → press with the LEFT hand", run: function () { return { say: "A light flashes in the left half-field; left hand on the button.", wj: "He presses.", ok: 1 }; } },
+    { id: "E3", cat: "Explore", label: "Light in the RIGHT half-field → press with the LEFT hand", run: function () { return { say: "A light flashes in the right half-field; left hand on the button.", wj: "He presses. (The paper: with the left hand he responds to the light in either field.)", ok: 1 }; } },
+    { id: "E4", cat: "Explore", label: "Red or green light: choose the colour with the RIGHT hand, light in the RIGHT half-field", run: function () { return { say: "A red or green light in the right half-field; he presses the matching key with the right hand.", wj: "Correct.", ok: 1 }; } },
+    { id: "E5", cat: "Explore", label: "Red or green light: any other hand and half-field combination", run: function () { var ok = cards(0.5) ? 1 : 0; return { say: "A red or green light; any combination other than right field with right hand.", wj: ok ? "Correct this time, but over many trials no better than guessing." : "Wrong colour. Over many trials, no better than guessing.", ok: ok }; } },
+    { id: "E6", cat: "Explore", label: "Blindfolded, object in his RIGHT hand → ask him to name it", run: function () { var o = pick(OBJECTS); return { say: "Place " + o + " in his right hand, out of sight. “What is it?”", wj: "He names it.", ok: 1 }; } },
+    { id: "E7", cat: "Explore", label: "Touch a fingertip of one hand → point to the spot with the thumb of the SAME hand", run: function () { return { say: "Touch a fingertip; he points to the spot with the thumb of the same hand, at once or after 5 s.", wj: "Accurate, with either hand.", ok: 1 }; } },
+    { id: "E8", cat: "Explore", label: "Touch a fingertip of one hand → point to the same spot on the OTHER hand", run: function () { return { say: "Touch a fingertip; he must show the matching spot on the other hand.", wj: "He cannot do it, in either direction.", ok: 0 }; } },
+    { id: "E9", cat: "Explore", label: "Touch a spot on his face or head → point to it", run: function () { return { say: "Touch a spot on the face, head or upper neck.", wj: "Located correctly, from either side.", ok: 1 }; } },
+    { id: "E10", cat: "Explore", label: "Taste or touch on either side of the tongue → report it", run: function () { return { say: "A taste or touch on one side of the tongue.", wj: "Reported correctly from either side.", ok: 1 }; } },
+    { id: "E11", cat: "Explore", label: "Tap one hand 1–4 times → he taps the number with the SAME hand", run: function () { var n = 1 + Math.floor(Math.random() * 4); return { say: "Tap his hand " + n + " times; he taps back with the same hand.", wj: "He taps " + n + " times.", ok: 1 }; } },
+    { id: "E12", cat: "Explore", label: "Tap one hand 1–4 times → he taps the number with the OTHER hand", run: function () { var n = 1 + Math.floor(Math.random() * 4), m = 1 + Math.floor(Math.random() * 4); return { say: "Tap one hand " + n + " times; he taps back with the other hand.", wj: "He taps " + m + " times" + (m === n ? " (right this time, by chance)." : "."), ok: m === n ? 1 : 0 }; } },
+    { id: "E13", cat: "Explore", label: "Simple jigsaw with one hand alone, then with both hands together", run: function () { return { say: "A simple jigsaw cut-out: first one hand alone, then both hands must cooperate.", wj: "One hand alone: done. Both hands together: fails.", ok: 0 }; } },
+    { id: "E14", cat: "Explore", label: "Copy a Necker cube sketch with each hand", run: function () { return { say: "He copies a sketch of a cube, first with the left hand, then the right.", wj: "Both drawings are poor, but the left hand's is less defective than the right's.", ok: 0 }; } },
+    { id: "E15", cat: "Explore", label: "Ask him to write with his LEFT hand", run: function () { return { say: "“Please write your name with your left hand.” (Before the operation he could.)", wj: "A meaningless scribble.", ok: 0 }; } },
+    { id: "E16", cat: "Explore", label: "Spoken command to the LEFT hand, then the same with a demonstration, then both hands together", run: function () { return { say: "“Lift your left hand and put it behind your head.” Then: “Do this” with a demonstration. Then: both hands together.", wj: "To the spoken command, the left hand barely responds. With a demonstration, simple movements succeed (from the 3rd month). With both hands together, done easily.", ok: 0 }; } },
+    { id: "E17", cat: "Explore", label: "After R3: turn the chosen card over and ask him which shape he chose", run: function () { return { say: "His left hand has just picked a card. The card is turned over. “Which shape did you choose?”", wj: "He cannot say, or identify it in any other way with the speaking hemisphere.", ok: 0 }; } }
+  ];
+  var TBYID = {}; TESTS.forEach(function (t) { TBYID[t.id] = t; });
+  function runsOf(id) { return LAB.p3.log.filter(function (r) { return r.test === id; }); }
+  function requiredStatus() {
+    if (!LAB) return { done: 0 };
+    var done = 0;
+    TESTS.forEach(function (t) { if (t.req) { var n = runsOf(t.id).length; if (n >= (t.n || 1)) done++; } });
+    return { done: done };
+  }
+
+  function part3Page() {
+    return page(function (el, api) {
+      var sel = "R1";
+      el.innerHTML = headHTML("Part 3 · Test the patient · 16 marks", "Test a model of W.J.",
+        "A model built only from what the 1962 paper reports. Predict first, then test. R1–R8 are required; the Explore tests are for your curiosity and Sections B and C.") +
+        '<div class="bench"><div><div class="card"><h3>The tests</h3><div class="testlist" id="tl"></div></div></div>' +
+        '<div><div class="card"><h3 id="tt">Test</h3><div id="pane"></div></div>' +
+        '<div class="card"><h3>What happened</h3><div class="transcript" id="tr"></div></div>' +
+        '<div class="navrow"><button class="btn2" id="qs">The seven questions</button><button class="btn" id="back">Back to the menu</button></div></div></div>' +
+        '<p class="tiny">This is a model for teaching, written from the paper\'s text; the real tests took 15 weeks of 3-hour sessions. Picks among five cards are random draws at the rates the paper reports (about 30 points above chance for simple shapes with the left hand).</p>';
+      var tl = el.querySelector("#tl"), pane = el.querySelector("#pane"), tr = el.querySelector("#tr"), tt = el.querySelector("#tt");
+      function list() {
+        var h = "", lastCat = "";
+        TESTS.forEach(function (t) {
+          if (t.cat !== lastCat) { h += '<div class="subtitle">' + (t.req ? "Required · " : "") + t.cat + '</div>'; lastCat = t.cat; }
+          var n = runsOf(t.id).length, need = t.n || 1, ok = n >= need;
+          h += '<button class="testbtn' + (t.id === sel ? " sel" : "") + '" data-t="' + t.id + '"><span class="tick' + (ok && t.req ? " ok" : "") + '">' + t.id + (t.req ? (ok ? " ✓" : " " + Math.min(n, need) + "/" + need) : (n ? " ·" + n : "")) + '</span><span>' + esc(t.label) + '</span></button>';
+        });
+        tl.innerHTML = h;
+        tl.querySelectorAll("[data-t]").forEach(function (b) { b.addEventListener("click", function () { sel = b.getAttribute("data-t"); list(); paneFor(); }); });
+      }
+      function paneFor() {
+        var t = TBYID[sel], pr = LAB.p3.preds[sel], n = runsOf(sel).length;
+        tt.textContent = sel + (t.req ? " · required" : " · explore");
+        var h = '<p><b>' + esc(t.label) + '</b></p>';
+        if (t.req) {
+          var choices = t.n ? [["above", "He will pick the right card well above chance"], ["chance", "He will be at chance"]] : [["succeed", "He will succeed"], ["fail", "He will fail"]];
+          if (!pr) {
+            h += '<p class="small">Predict first (it locks when you run the test):</p><div class="predrow">' + choices.map(function (c) { return '<label><input type="radio" name="pred" value="' + c[0] + '"> ' + c[1] + '</label>'; }).join("") + '</div>';
+          } else {
+            var lab = choices.filter(function (c) { return c[0] === pr.v; })[0];
+            h += '<p class="locked">Your prediction (locked): <b>' + esc(lab ? lab[1] : pr.v) + '</b></p>';
+          }
+        }
+        if (t.n) {
+          var hits = runsOf(sel).filter(function (r) { return r.ok; }).length;
+          h += '<div class="row"><button class="btn" id="run1">Run 1 trial</button><button class="btn2" id="runN">Run ' + Math.max(1, (t.n - n)) + ' more</button></div>' +
+            '<p style="margin-top:8px">Trials so far: <span class="tally">' + hits + ' correct of ' + n + '</span>' + (n >= t.n ? ' <span class="tiny">(first 20: ' + runsOf(sel).slice(0, 20).filter(function (r) { return r.ok; }).length + ' of 20)</span>' : '') + '</p>';
+        } else h += '<div class="row"><button class="btn" id="run1">Run the test</button></div>';
+        pane.innerHTML = h;
+        var r1 = pane.querySelector("#run1"), rn = pane.querySelector("#runN");
+        if (r1) r1.addEventListener("click", function () { doRun(1); });
+        if (rn) rn.addEventListener("click", function () { doRun(Math.max(1, (t.n - runsOf(sel).length))); });
+      }
+      function doRun(times) {
+        var t = TBYID[sel];
+        if (t.req && !LAB.p3.preds[sel]) {
+          var r = pane.querySelector("input[name=pred]:checked");
+          if (!r) { var fb = pane.querySelector(".fbp") || pane.appendChild(Object.assign(document.createElement("p"), { className: "fb hint fbp" })); fb.textContent = "Choose a prediction first."; return; }
+          LAB.p3.preds[sel] = { v: r.value, t: now() };
+        }
+        for (var i = 0; i < times; i++) {
+          var o;
+          if (t.n) {
+            var s = pick(t.stim), ok = cards(t.p) ? 1 : 0, chosen = ok ? s : pick(t.stim.filter(function (x) { return x !== s; }));
+            o = { say: "Flash " + s + " to the left half-field. Five cards are within reach of his " + t.hand + " hand; he picks one.", wj: "He picks " + chosen + (ok ? " ✓" : " ✗"), ok: ok };
+          } else o = t.run();
+          LAB.p3.log.push({ test: sel, ok: o.ok, t: now() });
+          if (i === times - 1 || times <= 3) addLine(o, sel);
+        }
+        if (times > 3) addLine({ say: "(" + times + " trials run.)", wj: null }, sel);
+        save(); list(); paneFor();
+      }
+      function addLine(o, id) {
+        var d = document.createElement("div");
+        d.innerHTML = '<div class="line"><span class="who">' + id + ' · You:</span>' + esc(o.say) + '</div>' + (o.wj ? '<div class="line wj"><span class="who">W.J.:</span>' + esc(o.wj) + '</div>' : "");
+        tr.insertBefore(d, tr.firstChild);
+      }
+      list(); paneFor();
+      el.querySelector("#qs").addEventListener("click", function () { api.finish({ qs: true }); });
+      el.querySelector("#back").addEventListener("click", function () { api.finish({}); });
+    }, "p3");
+  }
+
+  function part3Questions() {
+    return page(function (el, api) {
+      var r3 = runsOf("R3"), first = r3.slice(0, 20), hits = first.filter(function (r) { return r.ok; }).length;
+      el.innerHTML = '<div class="read" style="max-width:48rem">' + headHTML("Part 3 · Test the patient · questions", "Seven questions",
+        "Your test R3, first 20 trials: " + (first.length >= 20 ? hits + " correct of 20." : "not finished yet (" + first.length + " of 20 run).")) +
+        mcqHTML(Q3, "A3.", LAB.p3.answers) + '<div class="saved" id="sv"></div>' +
+        '<div class="navrow"><button class="btn2" id="tests">Back to the tests</button><button class="btn" id="back">Back to the menu</button></div></div>';
+      wireMCQ(el, LAB.p3.answers, el.querySelector("#sv"));
+      el.querySelector("#tests").addEventListener("click", function () { api.finish({ tests: true }); });
+      el.querySelector("#back").addEventListener("click", function () { LAB.p3.done = requiredStatus().done === 8 && answered(Q3, LAB.p3.answers) === Q3.length; save(); api.finish({}); });
+    }, "p3q");
+  }
+
+  /* =======================================================================
+     SUBMIT
+     ======================================================================= */
+  function fnv(str) { var h = 0x811c9dc5; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ("0000000" + h.toString(16)).slice(-8); }
+  // The check number covers the work itself (not timestamps), so it stays the same
+  // until an answer or a result changes. The grader recomputes it the same way.
+  function sealOf(d) { return fnv(SEAL + JSON.stringify({ version: d.version, fast: d.fast, student: d.student, p1: d.p1, p2: d.p2, p3: d.p3 })); }
+  function payload() {
+    var body = JSON.parse(JSON.stringify(LAB));
+    body.submittedAt = now(); body.userAgent = navigator.userAgent;
+    return { body: body, seal: sealOf(body) };
+  }
+  function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+  function makeCode(text) {
+    var enc = new TextEncoder().encode(text);
+    if (typeof CompressionStream === "function") {
+      var cs = new Blob([enc]).stream().pipeThrough(new CompressionStream("gzip"));
+      return new Response(cs).arrayBuffer().then(function (buf) { return "SL1G:" + b64(new Uint8Array(buf)); });
+    }
+    return Promise.resolve("SL1P:" + b64(enc));
+  }
+  function submitPage() {
+    return page(function (el, api) {
+      var a1 = answered(Q1, LAB.p1.answers), a2 = answered(Q2, LAB.p2.answers), a3 = answered(Q3, LAB.p3.answers), rs = requiredStatus();
+      function li(ok, txt) { return '<li class="' + (ok ? "ok" : "no") + '">' + (ok ? "✓ " : "✗ ") + txt + '</li>'; }
+      var allOK = a1 === Q1.length && LAB.p2.trials.length && a2 === Q2.length && rs.done === 8 && a3 === Q3.length;
+      el.innerHTML = '<div class="read" style="max-width:48rem">' + headHTML("Submit", "Check, then download your file", null) +
+        '<div class="card"><h3>Checklist</h3><ul class="checklist">' +
+        li(a1 === Q1.length, "Part 1: " + a1 + " of " + Q1.length + " answered") +
+        li(!!LAB.p2.trials.length, "Part 2: experiment " + (LAB.p2.trials.length ? "done" : "not done")) +
+        li(a2 === Q2.length, "Part 2: " + a2 + " of " + Q2.length + " answered") +
+        li(rs.done === 8, "Part 3: " + rs.done + " of 8 required tests run") +
+        li(a3 === Q3.length, "Part 3: " + a3 + " of " + Q3.length + " answered") + '</ul>' +
+        (allOK ? '' : '<p class="fb hint">Some items are missing. You can still submit; missing items score zero.</p>') + '</div>' +
+        '<div class="card"><h3>1 · Download</h3><p>This saves a small file named after your roll number. Upload it where your teacher tells you (see your booklet, page 1).</p>' +
+        '<button class="btn" id="dl">Download my submission file</button><p class="saved" id="dlok"></p></div>' +
+        '<div class="card"><h3>2 · If the download does not work</h3><p>Copy this code and paste it into the upload box or an email instead.</p>' +
+        '<button class="btn2" id="mk">Show my submission code</button><textarea class="codebox" id="code" readonly style="display:none"></textarea><button class="btn2" id="cp" style="display:none">Copy the code</button><p class="saved" id="cpok"></p></div>' +
+        '<div class="card"><h3>3 · In your booklet</h3><p>Write this check number on page 1 of your booklet: <span class="copyline" id="chk">…</span></p></div>' +
+        '<div class="navrow"><button class="btn2" id="back">Back to the menu</button></div></div>';
+      var P = payload();
+      el.querySelector("#chk").textContent = P.seal;
+      function fileText() { var p = payload(); el.querySelector("#chk").textContent = p.seal; return JSON.stringify({ seal: p.seal, data: p.body }); }
+      el.querySelector("#dl").addEventListener("click", function () {
+        LAB.submittedAt = now(); logEvent("download"); save();
+        var txt = fileText(), blob = new Blob([txt], { type: "application/json" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+        a.download = "splitlab_" + String(LAB.student.roll).replace(/[^A-Za-z0-9_-]/g, "") + ".json";
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        el.querySelector("#dlok").textContent = "Downloaded " + new Date().toLocaleTimeString() + ". Check your Downloads folder.";
+      });
+      el.querySelector("#mk").addEventListener("click", function () {
+        LAB.submittedAt = now(); logEvent("code"); save();
+        makeCode(fileText()).then(function (c) {
+          var ta = el.querySelector("#code"); ta.value = c; ta.style.display = "block"; el.querySelector("#cp").style.display = "inline-block";
+        });
+      });
+      el.querySelector("#cp").addEventListener("click", function () {
+        var ta = el.querySelector("#code"); ta.select();
+        (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { el.querySelector("#cpok").textContent = "Copied."; }, function () { try { document.execCommand("copy"); el.querySelector("#cpok").textContent = "Copied."; } catch (e) { el.querySelector("#cpok").textContent = "Select the code and copy it by hand."; } });
+      });
+      el.querySelector("#back").addEventListener("click", function () { api.finish({}); });
+    }, "submit");
+  }
+
+  /* =======================================================================
+     TIMELINE
+     ======================================================================= */
+  var jsPsych = initJsPsych({ display_element: target });
+  function last() { var d = jsPsych.data.get().values(); return d[d.length - 1] || {}; }
+  var part1 = { timeline: [part1Page()], conditional_function: function () { return GO.to === "1"; } };
+  var p2flow = {
+    timeline: [
+      { timeline: [part2Intro()], conditional_function: function () { return !LAB.p2.trials.length || GO.redo; } },
+      { timeline: [part2Practice(), part2Main()], conditional_function: function () { return (!LAB.p2.trials.length || GO.redo) && !last().back; } },
+      { timeline: [part2Results()], conditional_function: function () { return !last().back; }, on_timeline_finish: function () {} }
+    ],
+    loop_function: function () { GO.redo = !!last().redo; return GO.redo; }
+  };
+  var part2 = { timeline: [p2flow], conditional_function: function () { GO.redo = false; return GO.to === "2"; } };
+  var part3 = {
+    timeline: [{ timeline: [part3Page(), { timeline: [part3Questions()], conditional_function: function () { return !!last().qs; } }],
+      loop_function: function () { return !!last().tests; } }],
+    conditional_function: function () { return GO.to === "3"; }
+  };
+  var submit = { timeline: [submitPage()], conditional_function: function () { return GO.to === "S"; } };
+  var hub = { timeline: [menuPage(), part1, part2, part3, submit], loop_function: function () { GO.to = null; return true; } };
+  jsPsych.run([startPage(), hub]);
+})();
+</script>
+</body>
+</html>
